@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>SAP - سحب من الحساب</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #001233;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .screen-container {
+      width: 1000px;
+      height: 667px;
+      background: linear-gradient(135deg, #001f54 0%, #003566 50%, #000814 100%);
+      display: flex;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    /* الشريط الجانبي */
+    .sidebar {
+      width: 95px;
+      height: 100%;
+      background-color: #0056b3;
+      order: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      z-index: 2;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: #d0e1f9;
+      font-size: 13px;
+      font-weight: 600;
+      width: 100%;
+      padding: 8px 0;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .nav-item i {
+      font-size: 26px; 
+      margin-bottom: 6px;
+    }
+
+    .nav-item.active {
+      background: #003366;
+      color: #fff;
+      border-radius: 10px;
+      width: 85%;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .back-btn-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .back-btn-icon i {
+      font-size: 20px !important;
+      margin-bottom: 0 !important;
+    }
+
+    .main-wrapper {
+      flex: 1;
+      order: 1;
+      padding: 0;
+      height: 100%;
+      display: flex;
+      z-index: 1;
+    }
+
+    .white-card {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      padding: 25px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      text-align: center;
+    }
+
+    .header-title h1 {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #0056b3;
+      line-height: 1;
+    }
+
+    .header-title .subtitle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #003366;
+      margin-top: 4px;
+    }
+
+    .wallet-header-icon {
+      width: 28px;
+      height: 28px;
+      background-color: #0056b3;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .section-label {
+      font-size: 13px;
+      color: #555;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .payment-methods {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+    }
+
+    /* كروت وسائل السحب التفاعلية */
+    .method-card {
+      flex: 1;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 10px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      height: 80px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .method-card:hover {
+      border-color: #0056b3;
+    }
+
+    .method-card.selected {
+      border: 2px solid #0056b3;
+    }
+
+    .method-logo {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .logo-instapay { color: #002b66; font-style: italic; }
+    .logo-orange { color: #ff6600; }
+    .logo-vodafone { color: #e60000; }
+    .logo-etisalat { color: #789d13; }
+    .logo-we { color: #5c2d91; }
+
+    .radio-circle {
+      width: 16px;
+      height: 16px;
+      border: 1.5px solid #ccc;
+      border-radius: 50%;
+      box-sizing: border-box;
+    }
+
+    .check-circle {
+      width: 16px;
+      height: 16px;
+      background-color: #00a651;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .alert-box {
+      background-color: #f0f4f9;
+      border: 1px solid #d0dbe5;
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .alert-content {
+      text-align: center;
+      flex: 1;
+    }
+
+    .alert-title {
+      font-size: 16px;
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+
+    .alert-highlight {
+      color: #0056b3;
+      font-weight: bold;
+    }
+
+    .alert-note {
+      font-size: 11px;
+      color: #555;
+      margin-top: 6px;
+    }
+
+    .alert-note span {
+      color: #0056b3;
+      font-weight: bold;
+    }
+
+    .alert-icon {
+      color: #004499;
+      font-size: 38px;
+    }
+
+    .data-table {
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    .data-label {
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .data-label i {
+      color: #0056b3;
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .borderless-input {
+      border: none;
+      background: transparent;
+      color: #003366;
+      font-weight: bold;
+      font-size: 15px;
+      text-align: left;
+      outline: none;
+      width: 160px;
+      font-family: inherit;
+    }
+
+    .submit-btn {
+      background: linear-gradient(180deg, #0066cc 0%, #004499 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 68, 153, 0.3);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen-container">
+
+    <aside class="sidebar">
+      <div class="nav-item">
+        <div class="back-btn-icon">
+          <i class="fa-solid fa-arrow-left"></i>
+        </div>
+        <span>رجوع</span>
+      </div>
+
+      <div class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>الرئيسية</span>
+      </div>
+
+      <div class="nav-item">
+        <i class="fa-regular fa-user"></i>
+        <span>حسابي</span>
+      </div>
+
+      <div class="nav-item active">
+        <i class="fa-solid fa-wallet"></i>
+        <span>سحب</span>
+      </div>
+
+      <div class="nav-item">
+        <i class="fa-regular fa-file-lines"></i>
+        <span>سجل العمليات</span>
+      </div>
+
+      <div class="nav-item">
+        <i class="fa-regular fa-circle-question"></i>
+        <span>الدعم</span>
+      </div>
+
+      <div class="nav-item">
+        <i class="fa-solid fa-gear"></i>
+        <span>الإعدادات</span>
+      </div>
+    </aside>
+
+    <main class="main-wrapper">
+      
+      <div class="white-card">
+        
+        <div class="header-title">
+          <h1>SAP</h1>
+          <div class="subtitle">
+            <span>سحب من الحساب</span>
+            <div class="wallet-header-icon">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <i class="fa-regular fa-credit-card"></i>
+            <span>اختر وسيلة السحب</span>
+          </div>
+          <div class="payment-methods">
+            <div class="method-card selected" onclick="selectPaymentMethod(this)">
+              <span class="method-logo logo-instapay">InstaPay</span>
+              <div class="icon-container"><div class="check-circle"><i class="fa-solid fa-check"></i></div></div>
+            </div>
+            <div class="method-card" onclick="selectPaymentMethod(this)">
+              <span class="method-logo logo-orange">orange</span>
+              <div class="icon-container"><div class="radio-circle"></div></div>
+            </div>
+            <div class="method-card" onclick="selectPaymentMethod(this)">
+              <span class="method-logo logo-vodafone">vodafone</span>
+              <div class="icon-container"><div class="radio-circle"></div></div>
+            </div>
+            <div class="method-card" onclick="selectPaymentMethod(this)">
+              <span class="method-logo logo-etisalat">etisalat</span>
+              <div class="icon-container"><div class="radio-circle"></div></div>
+            </div>
+            <div class="method-card" onclick="selectPaymentMethod(this)">
+              <span class="method-logo logo-we">we</span>
+              <div class="icon-container"><div class="radio-circle"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert-box">
+          <div class="alert-icon">
+            <i class="fa-solid fa-headset"></i>
+          </div>
+          <div class="alert-content">
+            <div class="alert-title">
+              لإتمام سحب مبلغ <span class="alert-highlight" id="alertAmount">13,000 ج.م.</span>
+            </div>
+            <div style="font-size: 14px; margin-top: 2px;">
+              يرجى سداد <span class="alert-highlight">الضريبة</span> أولاً لتأكيد عملية السحب.
+            </div>
+            <div class="alert-note">
+              <span>تنبيه:</span> سيتم ارسال كود السحب بعد سداد الضريبة المطلوبة بنجاح.
+            </div>
+          </div>
+          <div class="alert-icon">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+
+        <div class="data-table">
+          <div class="data-row">
+            <div class="data-label">
+              <i class="fa-solid fa-wallet"></i>
+              <span>رقم المحفظة:</span>
+            </div>
+            <input type="text" class="borderless-input" value="01034194707" dir="ltr">
+          </div>
+
+          <div class="data-row">
+            <div class="data-label">
+              <i class="fa-solid fa-id-card"></i>
+              <span>رقم الطلب:</span>
+            </div>
+            <input type="text" class="borderless-input" value="RQ-11113" dir="ltr">
+          </div>
+
+          <div class="data-row">
+            <div class="data-label">
+              <i class="fa-solid fa-money-bill-wave"></i>
+              <span>مبلغ السحب:</span>
+            </div>
+            <input type="text" id="inputAmount" class="borderless-input" value="13,000 EGP" dir="ltr" oninput="updateAlertAmount(this.value)">
+          </div>
+
+          <div class="data-row">
+            <div class="data-label">
+              <i class="fa-solid fa-percent"></i>
+              <span>الضريبة:</span>
+            </div>
+            <input type="text" class="borderless-input" value="2,995 EGP" dir="ltr">
+          </div>
+        </div>
+
+        <button class="submit-btn">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>تأكيد السحب</span>
+        </button>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function updateAlertAmount(val) {
+      document.getElementById('alertAmount').innerText = val.replace('EGP', '').trim() + ' ج.م.';
+    }
+
+    // دالة التبديل بين وسائل الدفع
+    function selectPaymentMethod(element) {
+      // إلغاء التحديد عن كافة الكروت
+      document.querySelectorAll('.method-card').forEach(card => {
+        card.classList.remove('selected');
+        card.querySelector('.icon-container').innerHTML = '<div class="radio-circle"></div>';
+      });
+
+      // تحديد الكارت الذي تم الضغط عليه
+      element.classList.add('selected');
+      element.querySelector('.icon-container').innerHTML = '<div class="check-circle"><i class="fa-solid fa-check"></i></div>';
+    }
+  </script>
+
+</body>
+</html>
